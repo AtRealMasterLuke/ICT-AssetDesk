@@ -4,9 +4,6 @@ An ICT asset register and service log for a university campus, built around one 
 
 > **When a fault comes back, someone who wasn't there finds what fixed it in under 60 seconds.**
 
-It is a personal learning project. It is not an official University of Nairobi system, and every
-person, asset and ticket in it is invented.
-
 ## What it does
 
 | Requirement | Where to see it | Who can use it |
