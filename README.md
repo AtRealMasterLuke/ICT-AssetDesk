@@ -70,21 +70,21 @@ Views check permission, validate a form and call a service. Services hold the ru
 repeats the rules that matter most, so a mistake in the code cannot store a bad record.
 
 ```mermaid
-erDiagram
-    ROOM ||--o{ ASSET : holds
-    ASSET_TYPE ||--o{ ASSET : describes
-    ASSET ||--o{ ASSET_MOVE : "moved in"
-    ASSET |o--o{ TICKET : "is about"
-    ROOM |o--o{ TICKET : "happened in"
-    CATEGORY ||--o{ TICKET : classifies
-    TICKET ||--|| REPORTER : "reported by"
-    TICKET ||--o| PASSWORD_RESET : "may be"
-    TICKET ||--o{ ESCALATION : "sent to Chiromo"
-    TICKET |o--o{ TICKET : "another report of"
-    TICKET |o--o{ TICKET : "recurrence of"
-    USER ||--o{ TICKET : "captures, handles"
-    USER }o--o{ ESCALATION : "on site"
+flowchart LR
+    Room -->|holds| Asset
+    Asset -.->|may have| Ticket
+    Category -->|groups| Ticket
+    Ticket -->|comes from| Reporter
+    Ticket -.->|may be a| Reset[Password reset]
+    Ticket -.->|may need| Escalation
 ```
+
+A dotted line is optional. Also recorded, but not drawn:
+
+- **Assets** have a type and a history of moves between rooms.
+- **Tickets** can name a room directly, and link to each other: another report of the same outage, or a
+  fault that has come back.
+- **People** enter assets, capture and handle tickets, and are on site for escalations.
 
 ## More
 
