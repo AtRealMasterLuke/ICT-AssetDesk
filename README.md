@@ -7,8 +7,6 @@ An ICT asset register and service log for a university campus, built around one 
 It is a personal learning project. It is not an official University of Nairobi system, and every
 person, asset and ticket in it is invented.
 
-![Searching for a fault shows the cause and the fix that worked](docs/screenshots/home.png)
-
 ## What it does
 
 | Requirement | Where to see it | Who can use it |
@@ -29,11 +27,6 @@ person, asset and ticket in it is invented.
 **Extras:** QR labels that open an asset's fault history, a history the app's own database user
 cannot alter, refusal of passwords and router configuration pasted into notes, CSV export without
 personal details, dark mode and a phone layout.
-
-| | |
-| --- | --- |
-| ![Logging a ticket with past fixes beside it](docs/screenshots/log-ticket.png) | ![A resolved ticket with its diagnosis and escalation](docs/screenshots/ticket.png) |
-| ![The audit page](docs/screenshots/audit.png) | ![The asset register](docs/screenshots/assets.png) |
 
 ## Run it
 
