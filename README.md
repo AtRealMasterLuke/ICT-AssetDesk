@@ -32,7 +32,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open <http://localhost:8000>. The sample logins are `officer`, `intern`, `intern2` and `viewer`; their
+Open <http://localhost:8000>. The sample logins are `officer`, `intern1`, `intern2` and `viewer`; their
 password is `DEMO_PASSWORD` in your `.env`. MySQL is on port **3307**, so it does not clash with one
 you already run.
 

@@ -108,3 +108,15 @@ def test_an_open_ticket_shows_past_fixes(sign_in, intern, resolved, log):
     page = sign_in(intern).get(log().get_absolute_url()).content.decode()
     assert "This may have happened before" in page
     assert "Reapplied the saved profile" in page
+
+
+def test_the_header_shows_the_sample_names_and_roles(demo, sign_in):
+    from accounts.models import User
+
+    for username, name, role in (
+        ("officer", "Nick", "ICT Officer"),
+        ("intern1", "Luke", "ICT Intern"),
+        ("intern2", "Serah", "ICT Intern"),
+    ):
+        page = sign_in(User.objects.get(username=username)).get(reverse("home")).content.decode()
+        assert f'{name} <span class="role">{role}</span>' in page

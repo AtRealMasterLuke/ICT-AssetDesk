@@ -1,4 +1,4 @@
-"""Fill the database with invented rooms, assets, people and tickets.
+"""Fill the database with sample accounts and invented rooms, assets and tickets.
 
 USE_ADMIN_DB=1 DEMO_PASSWORD=... python manage.py seed_demo [--reset]
 """
@@ -29,9 +29,9 @@ from tickets.models import (
 )
 
 PEOPLE = [
-    ("officer", "Amina", "Demo", Role.OFFICER),
-    ("intern", "Brian", "Sample", Role.INTERN),
-    ("intern2", "Carol", "Sample", Role.INTERN),
+    ("officer", "Nick", "", Role.OFFICER),
+    ("intern1", "Luke", "", Role.INTERN),
+    ("intern2", "Serah", "", Role.INTERN),
     ("viewer", "David", "Demo", Role.VIEWER),
 ]
 ROOMS = [
@@ -110,7 +110,7 @@ CHIROMO_FAULT = (
 
 
 class Command(BaseCommand):
-    help = "Create invented sample data, so the demo never holds real people or assets."
+    help = "Create invented sample data, so the demo never holds real assets or reporters."
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete everything first.")
@@ -201,7 +201,7 @@ class Command(BaseCommand):
 
     def _ticket(self, *, category, summary, reported_at, reporter="Sample Person", **fields):
         category = self.categories[category]
-        fields.setdefault("captured_by", self.people["intern"])
+        fields.setdefault("captured_by", self.people["intern1"])
         fields.setdefault("reporter_type", ReporterType.STUDENT)
         if fields.get("asset"):
             fields.setdefault("room", fields["asset"].room)
@@ -229,7 +229,7 @@ class Command(BaseCommand):
             reporter_type=reporters[number % len(reporters)],
             asset=self.assets.get(tag),
             personal_device="" if tag else "Own phone or laptop",
-            handled_by=self.people["officer" if number % 2 else "intern"],
+            handled_by=self.people["officer" if number % 2 else "intern1"],
             scope=scope,
             evidence=evidence,
             cause=cause,
@@ -269,14 +269,14 @@ class Command(BaseCommand):
             result="Internet came back.",
             returned_at=reported_at + timedelta(hours=4),
         )
-        visit.on_site.set([self.people["officer"], self.people["intern"]])
+        visit.on_site.set([self.people["officer"], self.people["intern1"]])
         for place in ("Law Library", "Business Lab"):
             self._ticket(
                 category="Access point or switch fault",
                 summary="The internet is down",
                 reported_at=reported_at + timedelta(minutes=20),
                 room=self.rooms[place],
-                handled_by=self.people["intern"],
+                handled_by=self.people["intern1"],
                 main_incident=main,
                 status=Status.RESOLVED,
                 resolution=f"Fixed with {main.number}",
@@ -295,7 +295,7 @@ class Command(BaseCommand):
                 category="Password reset",
                 summary=f"Password reset: {account.label}",
                 reported_at=at,
-                handled_by=self.people["intern"],
+                handled_by=self.people["intern1"],
                 status=Status.RESOLVED,
                 resolved_at=at + timedelta(minutes=2),
                 resolution=f"Identity checked with {check.label}, then reset.",
@@ -353,5 +353,5 @@ class Command(BaseCommand):
             reported_at=hours(8),
             room=self.rooms["Lecture Room 5A"],
             reporter_type=ReporterType.TEACHING,
-            handled_by=self.people["intern"],
+            handled_by=self.people["intern1"],
         )

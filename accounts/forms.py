@@ -18,8 +18,7 @@ class UserForm(forms.ModelForm):
     def __init__(self, *args, editor=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.editor = editor
-        for name in ("first_name", "last_name"):
-            self.fields[name].required = True
+        self.fields["first_name"].required = True
 
     def clean(self):
         cleaned = super().clean()

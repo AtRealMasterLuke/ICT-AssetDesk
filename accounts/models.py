@@ -8,8 +8,8 @@ from core.models import DeletionNotAllowed, KeptQuerySet
 
 
 class Role(models.TextChoices):
-    OFFICER = "officer", "ICT officer"
-    INTERN = "intern", "Intern"
+    OFFICER = "officer", "ICT Officer"
+    INTERN = "intern", "ICT Intern"
     VIEWER = "viewer", "Viewer"
 
 
