@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Accounts</h1><a class="button" href="{% url 'user_create' %}">Add an account</a></div>
+<div class="table-wrap"><table class="cards"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Access</th><th scope="col">Change</th></tr></thead>
+<tbody>{% for person in users %}<tr><td>{{ person }}<span class="sub">{{ person.username }}</span></td><td data-label="Role">{{ person.get_role_display }}</td>
+<td data-label="Access">{% if not person.is_active %}Switched off{% elif not person.has_current_access %}Ended {{ person.access_ends_on|date:"j M Y" }}{% elif person.access_ends_on %}Until {{ person.access_ends_on|date:"j M Y" }}{% else %}No end date{% endif %}</td>
+<td><span class="actions"><a href="{% url 'user_edit' person.pk %}" aria-label="Edit {{ person }}">Edit</a><a href="{% url 'user_password' person.pk %}" aria-label="New password for {{ person }}">New password</a></span></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

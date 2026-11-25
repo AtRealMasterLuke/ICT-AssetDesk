@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Password reset{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div><h1>Log a password reset</h1><p class="muted">Opens and resolves in one step. Never write the password anywhere here.</p></div>
+<form method="post" class="card stack reset-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.account.as_field_group }}
+  {{ form.reporter_type.as_field_group }}
+  <div class="pair">{{ form.reporter_name.as_field_group }}{{ form.reporter_reference.as_field_group }}</div>
+  {{ form.identity_check.as_field_group }}
+  {{ form.fallback_note.as_field_group }}
+  <div class="actions"><button class="button">Log reset</button><button class="button quiet" name="another" value="1">Log and start another</button></div>
+</form>
+{% endblock %}

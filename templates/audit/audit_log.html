@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Audit{% endblock %}
+{% block content %}
+<div><h1>Audit</h1><p class="muted">Every change, newest first. The app cannot edit or delete these records.</p></div>
+{% include "_filters.html" %}
+{% if entries %}<div class="table-wrap"><table class="cards"><thead><tr><th scope="col">What</th><th scope="col">Who</th><th scope="col">When</th></tr></thead>
+<tbody>{% for entry in entries %}<tr><td>{{ entry.what }} <strong>{{ entry.target }}</strong>{% if entry.changes %}<ul class="changes">{% for label, old, new in entry.changes %}<li>{{ label }}: <del>{{ old|truncatechars:120 }}</del> to <ins>{{ new|truncatechars:120 }}</ins></li>{% endfor %}</ul>{% endif %}</td>
+<td data-label="Who">{{ entry.person|default_if_none:"System" }}</td><td class="number" data-label="When">{{ entry.at|date:"j M Y, H:i" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><p>No changes match.</p></div>{% endif %}
+{% endblock %}

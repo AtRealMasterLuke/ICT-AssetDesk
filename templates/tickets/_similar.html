@@ -1,0 +1,15 @@
+{% if matches %}
+<h2>This may have happened before</h2>
+{% for match in matches %}{% with ticket=match.ticket %}
+<article class="fix {{ ticket.fix_kind }}">
+  <h3><a href="{{ ticket.get_absolute_url }}">{{ ticket.summary }}</a></h3>
+  <dl><dt>Cause</dt><dd>{{ ticket.cause }}</dd><dt>Fix</dt><dd class="does">{{ ticket.fix }}</dd></dl>
+  <div class="meta"><span class="chip {{ ticket.fix_kind }}">{{ ticket.get_fix_kind_display }}</span>
+    <span class="number">{{ ticket.number }}, {{ ticket.resolved_at|date:"j M Y" }}</span>
+    {% if ticket.place %}<span>{{ ticket.place }}</span>{% endif %}
+    {% if match.repeats %}<span>came back {{ match.repeats }} time{{ match.repeats|pluralize }}</span>{% endif %}
+    {% if in_form %}<button type="button" class="link" data-repeat-of="{{ ticket.pk }}" data-repeat-name="{{ ticket.number }}">It has come back</button>
+    {% elif can.log_ticket %}<a href="{% url 'ticket_create' %}?recurrence_of={{ ticket.pk }}">It has come back</a>{% endif %}</div>
+</article>
+{% endwith %}{% endfor %}
+{% elif text %}<p class="muted">No past fault looks like this yet.</p>{% endif %}

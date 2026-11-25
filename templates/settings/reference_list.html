@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ reference.title }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ reference.title }}</h1><a class="button" href="{% url 'reference_create' kind %}">Add {{ reference.singular }}</a></div>
+{% if reference.items %}<ul class="plain card">{% for item in reference.items %}<li class="page-head"><span>{{ item }}{% if item.get_ticket_type_display %} <span class="muted">{{ item.get_ticket_type_display }}{% if not item.is_active %}, not in use{% endif %}</span>{% endif %}{% if item.get_faculty_display %} <span class="muted">{{ item.get_faculty_display }}</span>{% endif %}</span><a href="{% url 'reference_edit' kind item.pk %}" aria-label="Edit {{ item }}">Edit</a></li>{% endfor %}</ul>
+{% else %}<div class="empty"><p>None yet.</p></div>{% endif %}
+{% endblock %}

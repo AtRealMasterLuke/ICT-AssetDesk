@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Assets{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Assets</h1>{% if can.add_asset %}<a class="button" href="{% url 'asset_create' %}">Add an asset</a>{% endif %}</div>
+{% include "_filters.html" %}
+{% if page.object_list %}
+<div class="table-wrap"><table class="cards">
+  <thead><tr><th scope="col">Asset</th><th scope="col">Serial number</th><th scope="col">Faculty</th><th scope="col">Room</th><th scope="col">Status</th></tr></thead>
+  <tbody>{% for asset in page %}<tr>
+    <td><a class="number" href="{{ asset.get_absolute_url }}">{{ asset.tag }}</a><span class="sub">{{ asset.asset_type }}, {{ asset.make }} {{ asset.model }}</span></td>
+    <td class="number" data-label="Serial">{{ asset.serial }}</td><td data-label="Faculty">{{ asset.room.get_faculty_display }}</td><td data-label="Room">{{ asset.room }}</td>
+    <td><span class="chip {{ asset.status }}">{{ asset.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+</table></div>{% include "_pages.html" %}
+{% else %}<div class="empty"><h2>No assets match</h2><p>Change or clear the filters.</p></div>{% endif %}
+{% endblock %}

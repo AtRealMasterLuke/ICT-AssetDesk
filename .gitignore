@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+staticfiles/
+.vercel/
+# Anything exported from campus systems stays out of the public repository.
+campus-private/

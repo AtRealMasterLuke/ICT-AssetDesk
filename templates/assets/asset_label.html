@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Label for {{ asset.tag }}{% endblock %}
+{% block content %}
+<div class="label">{{ code|safe }}<div><strong>{{ asset.tag }}</strong>{{ asset.make }} {{ asset.model }}<br>{{ asset.serial }}<br><small>Scan for its fault history</small></div></div>
+<div class="actions"><a href="{{ asset.get_absolute_url }}">Back to {{ asset.tag }}</a><span class="muted">Print this page with Ctrl+P.</span></div>
+{% endblock %}

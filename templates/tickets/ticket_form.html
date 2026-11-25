@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if ticket %}Edit {{ ticket.number }}{% else %}Log a ticket{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if ticket %}Edit {{ ticket.number }}{% else %}Log a ticket{% endif %}</h1>
+{% if earlier %}<p class="notice">A repeat of <a href="{{ earlier.get_absolute_url }}">{{ earlier.number }}</a>. Last fix: {{ earlier.fix }}</p>{% endif %}
+<p class="notice" id="repeat-notice" role="status" hidden></p>
+<div class="columns">
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.recurrence_of.errors }}{{ form.recurrence_of }}
+  {{ form.category.as_field_group }}
+  {{ form.summary.as_field_group }}
+  <div class="pair">{{ form.asset.as_field_group }}{{ form.room.as_field_group }}</div>
+  <div class="pair">{{ form.reporter_type.as_field_group }}{% if form.reporter_name %}{{ form.reporter_name.as_field_group }}{% endif %}</div>
+  <details class="more" {% if form.errors or ticket %}open{% endif %}><summary>More: time, contact, own device, linked outage</summary>
+    <div class="stack">
+      {{ form.details.as_field_group }}
+      <div class="pair">{{ form.reported_at.as_field_group }}{{ form.handled_by.as_field_group }}</div>
+      {% if form.reporter_name %}<div class="pair">{{ form.reporter_reference.as_field_group }}{{ form.reporter_contact.as_field_group }}</div>{% endif %}
+      {{ form.personal_device.as_field_group }}
+      {% if form.main_incident %}{{ form.main_incident.as_field_group }}{% endif %}
+    </div>
+  </details>
+  <div class="actions"><button class="button">{% if ticket %}Save{% else %}Log ticket{% endif %}</button>
+    {% if ticket %}<a href="{{ ticket.get_absolute_url }}">Cancel</a>{% else %}<a href="{% url 'reset_create' %}">Password reset instead</a>{% endif %}</div>
+</form>
+<aside class="panel" aria-label="Past fixes">
+  <div class="fixes" aria-live="polite" hx-get="{% url 'ticket_similar' %}"
+    hx-trigger="load, input changed delay:300ms from:#id_summary, change from:#id_category, change from:#id_room, change from:#id_asset"
+    hx-vals='{"in_form": "1"}' hx-include="#id_summary, #id_category, #id_room, #id_asset"><p class="muted">Past fixes appear here as you type the symptom.</p></div>
+</aside>
+</div>
+<script src="{% static 'ticket_form.js' %}" defer></script>
+<datalist id="asset-tags">{% for tag, make, model in asset_tags %}<option value="{{ tag }}">{{ make }} {{ model }}</option>{% endfor %}</datalist>
+{% endblock %}

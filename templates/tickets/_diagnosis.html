@@ -1,0 +1,16 @@
+{% if ticket.is_resolved or not can.resolve_ticket %}
+<section class="card stack"><h2>Diagnosis and fix</h2><dl class="facts">
+  <dt>Spread</dt><dd>{{ ticket.get_scope_display|default:"Not known yet" }}</dd>
+  <dt>Evidence</dt><dd class="prose">{{ ticket.evidence|default:"Not known yet" }}</dd>
+  <dt>Cause</dt><dd class="prose">{{ ticket.cause|default:"Not known yet" }}</dd>
+  <dt>Fix</dt><dd class="prose"><strong>{{ ticket.fix|default:"Not fixed yet" }}</strong></dd>
+  <dt>Tested</dt><dd class="prose">{{ ticket.tested_how|default:"Not tested yet" }}</dd>
+  {% if ticket.fix_kind %}<dt>Kind</dt><dd><span class="chip {{ ticket.fix_kind }}">{{ ticket.get_fix_kind_display }}</span></dd>{% endif %}
+</dl></section>
+{% else %}
+<form class="card stack needed" method="post" action="{% url 'ticket_resolve' ticket.pk %}">{% csrf_token %}
+  <div><h2>Diagnosis and fix</h2><p class="muted small">Save as you learn more. All of it is needed to resolve.</p></div>
+  {{ resolve_form.non_field_errors }}
+  {% for field in resolve_form %}{% if field.name != "resolved_at" or not ticket.is_escalated %}{{ field.as_field_group }}{% endif %}{% endfor %}
+  <div class="actions">{% if not ticket.is_escalated %}<button class="button">Resolve</button>{% endif %}<button class="button quiet" name="save" value="1">Save so far</button></div>
+</form>{% endif %}

@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            image: mysql:8.4
+            port: 3306
+            url: mysql://root:ci-only@127.0.0.1:3306/ict
+          - name: TiDB 8.5
+            image: pingcap/tidb:v8.5.3
+            port: 4000
+            url: mysql://root@127.0.0.1:4000/ict
+    name: Tests on ${{ matrix.name }}
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: ict
+        ports: ["${{ matrix.port }}:${{ matrix.port }}"]
+    env:
+      SECRET_KEY: ci-only
+      DATABASE_URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Wait for the database
+        run: |
+          for attempt in $(seq 60); do
+            python -c "from config.database import parse_database_url as p; import os, pymysql; d = p(os.environ['DATABASE_URL']); pymysql.connect(host=d['HOST'], port=d['PORT'], user=d['USER'], password=d['PASSWORD'])" 2>/dev/null && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

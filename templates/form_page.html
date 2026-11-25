@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form.visible_fields %}{{ field.as_field_group }}{% endfor %}
+  {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+  <div class="actions"><button class="button">{{ submit|default:"Save" }}</button>
+    {% if back %}<a href="{{ back.get_absolute_url }}">Cancel</a>{% endif %}</div>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+<div class="table-wrap"><table class="cards">
+  <thead><tr><th scope="col">Ticket</th><th scope="col">Status</th><th scope="col">Place</th><th scope="col">Handled by</th><th scope="col">Reported</th></tr></thead>
+  <tbody>{% for ticket in tickets %}<tr>
+    <td><a href="{{ ticket.get_absolute_url }}"><span class="number">{{ ticket.number }}</span> {{ ticket.summary }}</a><span class="sub">{{ ticket.category }}</span></td>
+    <td><span class="chip {{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+    <td>{{ ticket.place|default_if_none:"" }}{% if ticket.asset %}<span class="sub">{{ ticket.asset.tag }}</span>{% endif %}</td>
+    <td data-label="Handled by">{{ ticket.handled_by|default_if_none:"Nobody yet" }}</td>
+    <td class="number" data-label="Reported">{{ ticket.reported_at|date:"j M Y, H:i" }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>

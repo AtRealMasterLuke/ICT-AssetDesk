@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}{{ ticket.number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="title"><div class="actions"><span class="chip {{ ticket.status }}">{{ ticket.get_status_display }}</span><span class="muted">{{ ticket.get_type_display }}, {{ ticket.category }}</span></div>
+  <h1><span class="number">{{ ticket.number }}</span> {{ ticket.summary }}</h1></div>
+  <div class="actions">
+    {% if can.edit_ticket %}<a class="button quiet" href="{% url 'ticket_edit' ticket.pk %}">Edit</a>{% endif %}
+    {% if can.escalate_ticket and ticket.status == "open" and not ticket.main_incident %}<a class="button quiet" href="{% url 'ticket_escalate' ticket.pk %}">Escalate to Chiromo</a>{% endif %}
+    {% if can.escalate_ticket and ticket.is_escalated %}<a class="button" href="{% url 'ticket_return' ticket.pk %}">Back from Chiromo</a>{% endif %}
+    {% if can.resolve_ticket and ticket.is_resolved and not reset %}<form method="post" action="{% url 'ticket_reopen' ticket.pk %}">{% csrf_token %}<button class="button quiet">Reopen</button></form>{% endif %}
+    {% if can.log_ticket and ticket.is_resolved and ticket.is_incident and not ticket.main_incident %}<a class="button" href="{% url 'ticket_create' %}?recurrence_of={{ ticket.pk }}">It has come back</a>{% endif %}
+  </div>
+</div>
+{% if ticket.main_incident %}<p class="notice">Another report of <a href="{{ ticket.main_incident.get_absolute_url }}">{{ ticket.main_incident }}</a>. It is resolved with that ticket.</p>{% endif %}
+{% if ticket.recurrence_of %}<p class="notice">A repeat of <a href="{{ ticket.recurrence_of.get_absolute_url }}">{{ ticket.recurrence_of }}</a>. Last fix: {{ ticket.recurrence_of.fix }}</p>{% endif %}
+<div class="columns">
+<div class="stack">
+  {% if matches %}<section class="fixes" aria-label="Past fixes">{% include "tickets/_similar.html" %}</section>{% endif %}
+  {% if ticket.details %}<section class="card stack"><h2>Detail</h2><p class="prose">{{ ticket.details }}</p></section>{% endif %}
+  {% if ticket.is_incident and not ticket.main_incident %}{% include "tickets/_diagnosis.html" %}
+  {% elif ticket.is_resolved %}<section class="card stack"><h2>How it was resolved</h2><p class="prose">{{ ticket.resolution }}</p></section>
+  {% elif can.resolve_ticket and not ticket.main_incident and not ticket.is_escalated %}
+  <form class="card stack" method="post" action="{% url 'ticket_resolve' ticket.pk %}">{% csrf_token %}
+    <h2>Resolve</h2>{{ resolve_form.non_field_errors }}{% for field in resolve_form %}{{ field.as_field_group }}{% endfor %}
+    <div class="actions"><button class="button">Resolve</button></div>
+  </form>{% endif %}
+  {% if reset %}<section class="card stack"><h2>Reset</h2><dl class="facts"><dt>Account</dt><dd>{{ reset.get_account_display }}</dd><dt>Identity</dt><dd>{{ reset.get_identity_check_display }}</dd>{% if reset.fallback_note and can.see_reporter %}<dt>Why no card</dt><dd class="prose">{{ reset.fallback_note }}</dd>{% endif %}</dl></section>{% endif %}
+  {% if escalations %}{% include "tickets/_chiromo.html" %}{% endif %}
+  {% if duplicates %}<section class="card stack"><h2>Other reports of this</h2><ul class="plain">{% for other in duplicates %}<li><a href="{{ other.get_absolute_url }}">{{ other }}</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if recurrences %}<section class="card stack"><h2>It came back</h2><ul class="plain">{% for other in recurrences %}<li><a href="{{ other.get_absolute_url }}">{{ other }}</a> <span class="muted">{{ other.reported_at|date:"j M Y" }}</span></li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% include "tickets/_record.html" %}
+</div>
+{% endblock %}

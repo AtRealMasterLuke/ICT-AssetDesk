@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<ul class="plain card">
+  <li><a href="{% url 'user_list' %}">Accounts</a><br><span class="muted">Who can sign in, their role and when access ends</span></li>
+  {% for kind, reference in references.items %}<li><a href="{% url 'reference_list' kind %}">{{ reference.title }}</a></li>{% endfor %}
+  <li><a href="{% url 'retention' %}">Reporter details</a><br><span class="muted">How long names and contacts are kept</span></li>
+</ul>
+{% endblock %}

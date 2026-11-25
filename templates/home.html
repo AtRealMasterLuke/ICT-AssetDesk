@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load display %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="card ask">
+  <h1><label for="id_summary">What has gone wrong?</label></h1>
+  <input id="id_summary" name="summary" type="search" autocomplete="off" autofocus
+    placeholder="e.g. laptops not getting an IP address"
+    hx-get="{% url 'ticket_similar' %}" hx-trigger="input changed delay:250ms, search" hx-target="#similar">
+</section>
+<section id="similar" class="fixes" aria-live="polite" aria-label="Past fixes"></section>
+{% if can.log_ticket %}
+<div class="actions">
+  <a class="button" href="{% url 'ticket_create' %}">Log a ticket</a>
+  <a class="button quiet" href="{% url 'reset_create' %}">Log a password reset</a>
+</div>
+{% endif %}
+{% if with_chiromo %}
+<section class="stack"><h2>With Chiromo</h2>{% include "tickets/_table.html" with tickets=with_chiromo %}</section>
+{% endif %}
+<section class="stack">
+  <div class="page-head"><h2>Open, oldest first</h2>{% if open_count > 20 %}<a href="{% url 'ticket_list' %}?status=open">All {{ open_count }}</a>{% endif %}</div>
+  {% if open_tickets %}{% include "tickets/_table.html" with tickets=open_tickets %}
+  {% else %}<div class="empty"><p>Nothing is open.</p></div>{% endif %}
+</section>
+{% endblock %}

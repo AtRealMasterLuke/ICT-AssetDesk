@@ -1,0 +1,10 @@
+target-version = "py312"
+line-length = 100
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+ignore = ["RUF012"]  # Meta and class attributes are mutable by design in Django
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S608"]

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block main_class %}sign-in{% endblock %}
+{% block content %}
+<div class="sign-in-head"><img src="{% static 'icon.svg' %}" alt="" width="44" height="44">
+  <h1>ICT Service Log</h1><p>Assets, requests and the fixes that worked.</p></div>
+<form method="post" class="card stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{{ field.as_field_group }}{% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="button">Sign in</button>
+</form>
+<p class="muted small">Use your own account. Ask the ICT officer if yours has ended.</p>
+{% endblock %}

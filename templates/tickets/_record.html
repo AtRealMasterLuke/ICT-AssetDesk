@@ -1,0 +1,18 @@
+{% load display %}<aside class="stack">
+  <section class="card stack"><h2>Record</h2><dl class="facts">
+    <dt>Reported by</dt><dd>{{ ticket.get_reporter_type_display }}</dd>
+    {% if can.see_reporter %}{% if ticket.reporter.removed_at %}<dt>Details</dt><dd>Removed {{ ticket.reporter.removed_at|date:"j M Y" }}</dd>{% else %}
+    {% if ticket.reporter.name %}<dt>Name</dt><dd>{{ ticket.reporter.name }}</dd>{% endif %}{% if ticket.reporter.reference %}<dt>Number</dt><dd>{{ ticket.reporter.reference }}</dd>{% endif %}{% if ticket.reporter.contact %}<dt>Contact</dt><dd>{{ ticket.reporter.contact }}</dd>{% endif %}{% endif %}{% endif %}
+    <dt>Reported</dt><dd class="number">{{ ticket.reported_at|date:"j M Y, H:i" }}</dd>
+    <dt>Captured by</dt><dd>{{ ticket.captured_by }}</dd><dt>Captured</dt><dd class="number">{{ ticket.captured_at|date:"j M Y, H:i" }}</dd>
+    <dt>Handled by</dt><dd>{{ ticket.handled_by|default_if_none:"Nobody yet" }}</dd>
+    {% if ticket.resolved_at %}<dt>Resolved</dt><dd class="number">{{ ticket.resolved_at|date:"j M Y, H:i" }}</dd>{% endif %}
+  </dl></section>
+  <section class="card stack"><h2>Where</h2><dl class="facts">
+    {% if ticket.asset %}<dt>Asset</dt><dd><a href="{{ ticket.asset.get_absolute_url }}">{{ ticket.asset }}</a></dd>{% endif %}
+    {% if ticket.place %}<dt>Room</dt><dd>{{ ticket.place }}</dd><dt>Faculty</dt><dd>{{ ticket.place.get_faculty_display }}</dd>{% endif %}
+    {% if ticket.personal_device %}<dt>Own device</dt><dd>{{ ticket.personal_device }}</dd>{% endif %}
+    {% if not ticket.place and not ticket.personal_device %}<dt>Place</dt><dd>Not recorded</dd>{% endif %}</dl></section>
+  <section class="card stack"><h2>Time</h2><dl class="facts"><dt>Campus</dt><dd>{{ ticket.time_on_campus|duration }}</dd>{% if escalations %}<dt>Chiromo</dt><dd>{{ ticket.time_with_chiromo|duration }}</dd>{% endif %}<dt>Total</dt><dd>{{ ticket.time_total|duration }}</dd></dl></section>
+  {% if can.view_audit %}<a href="{% url 'audit_log' %}?record=Ticket&amp;number={{ ticket.pk }}">See every change</a>{% endif %}
+</aside>

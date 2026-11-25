@@ -1,0 +1,73 @@
+# Local development. The app runs as a restricted database user; setup runs as root.
+x-app: &app
+  build: .
+  volumes: [".:/app"]
+  environment: &env
+    SECRET_KEY: ${SECRET_KEY}
+    DEBUG: ${DEBUG:-0}
+    ALLOWED_HOSTS: localhost,127.0.0.1
+    DEMO_PASSWORD: ${DEMO_PASSWORD}
+    DATABASE_URL: mysql://ictapp:${APP_DB_PASSWORD}@db:3306/ict
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ict
+    ports: ["127.0.0.1:3307:3306"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      retries: 40
+
+  # One-off: create the tables, lock down the app's database user, add sample data.
+  setup:
+    <<: *app
+    environment:
+      <<: *env
+      USE_ADMIN_DB: "1"
+      ADMIN_DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/ict
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    command: >
+      sh -c "python manage.py migrate --no-input &&
+             python manage.py secure_database --app-user ictapp &&
+             python manage.py seed_demo"
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8000
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # docker compose run --rm test        (MySQL 8.4)
+  # docker compose run --rm test-tidb   (TiDB 8.5)
+  test:
+    <<: *app
+    profiles: [test]
+    environment:
+      SECRET_KEY: tests
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/ict
+    command: pytest
+    depends_on:
+      db: { condition: service_healthy }
+
+  tidb:
+    image: pingcap/tidb:v8.5.3
+    profiles: [test]
+
+  test-tidb:
+    <<: *app
+    profiles: [test]
+    environment:
+      SECRET_KEY: tests
+      DATABASE_URL: mysql://root@tidb:4000/ict
+    command: pytest
+    depends_on: [tidb]
+
+volumes:
+  mysql-data:

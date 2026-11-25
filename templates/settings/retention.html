@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Reporter details{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div><h1>Reporter details</h1><p class="muted">Names, numbers and contacts are removed after this time. The ticket itself stays.</p></div>
+<form method="post" class="card stack">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}{{ field.as_field_group }}{% endfor %}<div class="actions"><button class="button">Save</button></div></form>
+<form method="post" action="{% url 'clear_reporters' %}" class="card stack">{% csrf_token %}<p>This also runs at the first sign-in each day. Last run: {{ settings.reporters_last_cleared_on|date:"j M Y"|default:"never" }}.</p><div><button class="button danger">Remove old details now</button></div></form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Tickets</h1><div class="actions">
+  {% if can.export_tickets %}<a class="button quiet" href="{% url 'ticket_export' %}?{{ request.GET.urlencode }}">Export CSV</a>{% endif %}
+  {% if can.log_reset %}<a class="button quiet" href="{% url 'reset_create' %}">Password reset</a>{% endif %}
+  {% if can.log_ticket %}<a class="button" href="{% url 'ticket_create' %}">Log a ticket</a>{% endif %}</div></div>
+{% include "_filters.html" %}
+{% if page.object_list %}{% include "tickets/_table.html" with tickets=page %}{% include "_pages.html" %}
+{% else %}<div class="empty"><h2>No tickets match</h2><p>Change or clear the filters.</p></div>{% endif %}
+{% endblock %}

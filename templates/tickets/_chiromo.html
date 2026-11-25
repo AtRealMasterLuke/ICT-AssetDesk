@@ -1,0 +1,7 @@
+{% load display %}<section class="card stack"><h2>Chiromo</h2><ul class="plain">{% for visit in escalations %}<li><dl class="facts">
+  <dt>Sent</dt><dd>{{ visit.escalated_at|date:"j M Y, H:i" }} by {{ visit.escalated_by }}</dd>
+  <dt>To</dt><dd>{{ visit.contact }}, {{ visit.get_channel_display }}</dd>
+  <dt>On site</dt><dd>{% for person in visit.on_site.all %}{{ person }}{% if not forloop.last %}, {% endif %}{% empty %}Nobody{% endfor %}</dd>
+  {% if visit.returned_at %}<dt>Done</dt><dd class="prose">{{ visit.what_was_done }}</dd><dt>Result</dt><dd class="prose">{{ visit.result }}</dd><dt>Came back</dt><dd>{{ visit.returned_at|date:"j M Y, H:i" }} ({{ visit.duration|duration }})</dd>
+  {% else %}<dt>Waiting</dt><dd>{{ visit.duration|duration }} so far</dd>{% endif %}
+</dl></li>{% endfor %}</ul></section>
