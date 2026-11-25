@@ -21,10 +21,6 @@ An ICT asset register and service log for a university campus, built around one 
 | Roles enforced on the server; intern accounts end on a date | **Settings > Accounts** | ICT officer |
 | Reporter details removed after a set period | **Settings > Reporter details** | ICT officer |
 
-**Extras:** QR labels that open an asset's fault history, a history the app's own database user
-cannot alter, refusal of passwords and router configuration pasted into notes, CSV export without
-personal details, dark mode and a phone layout.
-
 ## Run it
 
 You need [Docker](https://docs.docker.com/get-docker/). Then:
