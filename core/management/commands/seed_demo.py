@@ -12,7 +12,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from accounts.models import Role, User
-from assets.models import Asset, AssetMove, AssetStatus, AssetType, Room
+from assets.models import Asset, AssetMove, AssetStatus, AssetType, Floor, Room
 from tickets.models import (
     AccountKind,
     Category,
@@ -34,37 +34,75 @@ PEOPLE = [
     ("intern2", "Serah", "", Role.INTERN),
     ("viewer", "David", "Demo", Role.VIEWER),
 ]
+# key, name, floor, faculty. Real rooms are shared; faculty teaching rooms are invented.
 ROOMS = [
-    ("Law Library", 1, "law"), ("Moot Court", 2, "law"), ("Arts Lab", 3, "arts"),
-    ("Lecture Room 3B", 3, "arts"), ("Business Lab", 4, "business"),
-    ("Lecture Room 5A", 5, "business"), ("Server Room", 6, "shared"), ("ICT Office", 6, "shared"),
+    ("reception", "Reception", Floor.GROUND, "shared"),
+    ("library-g", "Library", Floor.GROUND, "shared"),
+    ("ict-office", "ICT Office", Floor.MEZZANINE, "shared"),
+    ("lab-1", "Computer Lab 1", Floor.MEZZANINE, "shared"),
+    ("lab-2", "Computer Lab 2", Floor.MEZZANINE, "shared"),
+    ("library-m", "Library", Floor.MEZZANINE, "shared"),
+    ("seminar", "Seminar Room", Floor.FIRST, "shared"),
+    ("moot", "Moot Court", Floor.SECOND, "law"),
+    ("room-3b", "Lecture Room 3B", Floor.THIRD, "arts"),
+    ("room-4a", "Lecture Room 4A", Floor.FOURTH, "business"),
+    ("room-5a", "Lecture Room 5A", Floor.FIFTH, "business"),
+    ("room-6a", "Lecture Room 6A", Floor.SIXTH, "arts"),
+    ("clinic", "Clinic", Floor.EIGHTH, "shared"),
+    *(
+        (f"corridor-{floor.label[-1]}", "Corridor", floor, "shared")
+        for floor in (Floor.FIRST, Floor.SECOND, Floor.THIRD, Floor.FOURTH, Floor.FIFTH,
+                      Floor.SIXTH, Floor.EIGHTH)
+    ),
 ]  # fmt: skip
-# tag, type, make, model, room, status
+# tag, type, make, model, room key, status, the main item of its set.
+# The makes and models of the network and AV equipment are the campus's own; tags, serial
+# numbers and the computers, printers and projectors are invented.
 ASSETS = [
-    ("MSA-PC-001", "Desktop computer", "Contoso", "Desk 100", "Arts Lab", "in_use"),
-    ("MSA-PC-002", "Desktop computer", "Contoso", "Desk 100", "Arts Lab", "in_use"),
-    ("MSA-PC-003", "Desktop computer", "Contoso", "Desk 100", "Business Lab", "in_use"),
-    ("MSA-LT-001", "Laptop", "Fabrikam", "Lite 14", "ICT Office", "in_store"),
-    ("MSA-PR-001", "Printer", "Northwind", "Laser 20", "Law Library", "in_use"),
-    ("MSA-PR-002", "Printer", "Northwind", "Laser 20", "ICT Office", "in_use"),
-    ("MSA-SC-001", "Scanner", "Northwind", "Scan 5", "ICT Office", "under_repair"),
-    ("MSA-PJ-001", "Projector", "Fabrikam", "Beam 3", "Lecture Room 3B", "in_use"),
-    ("MSA-PJ-002", "Projector", "Fabrikam", "Beam 3", "Lecture Room 5A", "in_use"),
-    ("MSA-AP-001", "Access point", "Litware", "Air 6", "Law Library", "in_use"),
-    ("MSA-AP-002", "Access point", "Litware", "Air 6", "Arts Lab", "in_use"),
-    ("MSA-AP-003", "Access point", "Litware", "Air 6", "Business Lab", "in_use"),
-    ("MSA-SW-001", "Switch", "Litware", "Core 24", "Server Room", "in_use"),
-    ("MSA-RT-001", "Router", "Litware", "Edge 1", "Server Room", "in_use"),
-]
+    ("MSA-NC-001", "Network cabinet", "Not recorded", "Wall cabinet", "seminar", "in_use", None),
+    ("MSA-RT-003", "Router", "Cisco", "ISR 4300 series", "seminar", "in_use", "MSA-NC-001"),
+    ("MSA-SW-001", "Switch", "Cisco", "Catalyst 2960-S", "seminar", "in_use", "MSA-NC-001"),
+    ("MSA-AP-001", "Access point", "Ubiquiti", "UniFi AP LR", "ict-office", "in_use", None),
+    ("MSA-AP-002", "Access point", "Ubiquiti", "UniFi AP LR", "library-g", "in_use", None),
+    ("MSA-AP-100", "Access point", "Ubiquiti", "UniFi AP LR", "reception", "in_use", None),
+    *(
+        (f"MSA-AP-10{n}", "Access point", "Ubiquiti", "UniFi AP LR", f"corridor-{n}", "in_use",
+         None)
+        for n in (1, 2, 3, 4, 5, 6, 8)
+    ),
+    ("MSA-SP-001", "Speaker", "Wharfedale Pro", "EVP-X15 MKII", "ict-office", "in_use", None),
+    ("MSA-SP-002", "Speaker", "JBL", "Model not recorded", "ict-office", "in_use", None),
+    ("MSA-MIC-000", "Wireless microphone receiver", "Omax", "CW-8088", "ict-office", "in_use",
+     None),
+    *(
+        (f"MSA-MIC-00{n}", "Wireless microphone", "Omax", "CW-8088 microphone", "ict-office",
+         "in_use", "MSA-MIC-000")
+        for n in range(1, 7)
+    ),
+    ("MSA-PC-001", "Desktop computer", "Contoso", "Desk 100", "lab-1", "in_use", None),
+    ("MSA-PC-002", "Desktop computer", "Contoso", "Desk 100", "lab-1", "in_use", None),
+    ("MSA-PC-003", "Desktop computer", "Contoso", "Desk 100", "lab-2", "in_use", None),
+    ("MSA-LT-001", "Laptop", "Fabrikam", "Lite 14", "ict-office", "in_store", None),
+    ("MSA-PR-001", "Printer", "Northwind", "Laser 20", "library-g", "in_use", None),
+    ("MSA-PR-002", "Printer", "Northwind", "Laser 20", "ict-office", "in_use", None),
+    ("MSA-SC-001", "Scanner", "Northwind", "Scan 5", "ict-office", "under_repair", None),
+    ("MSA-PJ-001", "Projector", "Fabrikam", "Beam 3", "room-3b", "in_use", None),
+    ("MSA-PJ-002", "Projector", "Fabrikam", "Beam 3", "room-5a", "in_use", None),
+]  # fmt: skip
+RETIRED = [
+    ("MSA-RT-001", "Router", "Cisco", "2800 series", "Replaced by the ISR 4300 series"),
+    ("MSA-RT-002", "Router", "Cisco", "2900 series", "Replaced by the ISR 4300 series"),
+    ("MSA-PC-000", "Desktop computer", "Contoso", "Desk 50", "Motherboard failed, not repairable"),
+]  # fmt: skip
 # days ago, hours to fix, category, asset tag, symptom, scope, evidence, cause, fix, test, kind
 FAULTS = [
-    (58, 5, "Access point or switch fault", "MSA-AP-002",
+    (58, 5, "Access point or switch fault", "MSA-AP-103",
      "Laptops join the Wi-Fi but get no IP address", Scope.ACCESS_POINT,
      "Several laptops show a 169.254 address. Cable connections on the same floor work.",
      "The access point lost its VLAN setting after a power cut.",
      "Restarted the access point from the switch port and reapplied its saved profile.",
      "Three laptops and a phone got addresses and opened the portal.", FixKind.WORKAROUND),
-    (41, 3, "Access point or switch fault", "MSA-AP-003",
+    (41, 3, "Access point or switch fault", "MSA-AP-001",
      "Students in the lab cannot get an IP address on Wi-Fi", Scope.FLOOR,
      "Every device on the floor failed, on two access points. The DHCP scope was 100% used.",
      "DHCP had run out of addresses because leases lasted eight days.",
@@ -100,6 +138,12 @@ FAULTS = [
      "The laptop kept an old saved password after a reset.",
      "Forgot the network on the laptop and joined it again.",
      "Stayed connected for ten minutes.", FixKind.PERMANENT),
+    (18, 1, "Projector or AV fault", "MSA-MIC-004",
+     "One wireless microphone keeps cutting out", Scope.DEVICE,
+     "The other five microphones on the same receiver work. Its battery light flickers.",
+     "Weak batteries and a loose battery cover.",
+     "Fitted new batteries and tightened the cover.",
+     "Used it for ten minutes across the seminar room without a drop.", FixKind.PERMANENT),
 ]  # fmt: skip
 CHIROMO_FAULT = (
     "No internet anywhere on campus", "Router lights are normal but nothing outside responds, "
@@ -162,42 +206,37 @@ class Command(BaseCommand):
         self._open_work()
 
     def _seed_assets(self):
-        rooms = {
-            name: Room.objects.create(name=name, floor=floor, faculty=faculty)
-            for name, floor, faculty in ROOMS
+        self.rooms = {
+            key: Room.objects.create(name=name, floor=floor, faculty=faculty)
+            for key, name, floor, faculty in ROOMS
         }
-        self.rooms = rooms
         self.assets = {}
-        for number, (tag, kind, make, model, room, status) in enumerate(ASSETS, start=1):
+        officer = self.people["officer"]
+
+        def add(tag, kind, make, model, room, **fields):
             self.assets[tag] = Asset.objects.create(
                 tag=tag,
-                serial=f"DEMO{number:05d}",
+                serial=f"DEMO{len(self.assets) + 1:05d}",
                 asset_type=AssetType.objects.get_or_create(name=kind)[0],
                 make=make,
                 model=model,
-                room=rooms[room],
-                status=status,
-                entered_by=self.people["officer"],
+                room=self.rooms[room],
+                entered_by=officer,
+                **fields,
             )
-        moved = self.assets["MSA-PJ-002"]
+
+        for tag, kind, make, model, room, status, main in ASSETS:
+            add(tag, kind, make, model, room, status=status, part_of=self.assets.get(main))
+        for tag, kind, make, model, reason in RETIRED:
+            add(tag, kind, make, model, "ict-office", status=AssetStatus.RETIRED,
+                retired_reason=reason)  # fmt: skip
         AssetMove.objects.create(
-            asset=moved,
-            from_room=rooms["Moot Court"],
-            to_room=moved.room,
+            asset=self.assets["MSA-PJ-002"],
+            from_room=self.rooms["moot"],
+            to_room=self.rooms["room-5a"],
             reason="Needed for evening classes",
-            moved_by=self.people["officer"],
+            moved_by=officer,
         )
-        old = Asset.objects.create(
-            tag="MSA-PC-000",
-            serial="DEMO00000",
-            asset_type=AssetType.objects.get(name="Desktop computer"),
-            make="Contoso",
-            model="Desk 50",
-            room=rooms["ICT Office"],
-            entered_by=self.people["officer"],
-        )
-        old.status, old.retired_reason = AssetStatus.RETIRED, "Motherboard failed, not repairable"
-        old.save()
 
     def _ticket(self, *, category, summary, reported_at, reporter="Sample Person", **fields):
         category = self.categories[category]
@@ -248,7 +287,7 @@ class Command(BaseCommand):
             summary=summary,
             reported_at=reported_at,
             reporter_type=ReporterType.NON_TEACHING,
-            asset=self.assets["MSA-RT-001"],
+            asset=self.assets["MSA-RT-003"],
             handled_by=self.people["officer"],
             scope=Scope.CAMPUS,
             evidence=evidence,
@@ -270,7 +309,7 @@ class Command(BaseCommand):
             returned_at=reported_at + timedelta(hours=4),
         )
         visit.on_site.set([self.people["officer"], self.people["intern1"]])
-        for place in ("Law Library", "Business Lab"):
+        for place in ("library-g", "lab-2"):
             self._ticket(
                 category="Access point or switch fault",
                 summary="The internet is down",
@@ -310,9 +349,10 @@ class Command(BaseCommand):
 
         self._ticket(
             category="Access point or switch fault",
-            summary="Machines in the Arts Lab are not getting IP addresses",
+            summary="Machines in Computer Lab 1 are not getting IP addresses",
             reported_at=hours(2),
-            asset=self.assets["MSA-AP-002"],
+            asset=self.assets["MSA-AP-001"],
+            room=self.rooms["lab-1"],
             reporter_type=ReporterType.TEACHING,
         )
         domain = self._ticket(
@@ -342,7 +382,7 @@ class Command(BaseCommand):
         )
         self._ticket(
             category="Asset record is wrong",
-            summary="MSA-PC-003 is now in the Law Library, not the Business Lab",
+            summary="MSA-PC-003 is now in Computer Lab 1, not Computer Lab 2",
             reported_at=hours(20),
             asset=self.assets["MSA-PC-003"],
             reporter_type=ReporterType.NON_TEACHING,
@@ -351,7 +391,7 @@ class Command(BaseCommand):
             category="Event AV support",
             summary="Projector and microphones for a guest lecture",
             reported_at=hours(8),
-            room=self.rooms["Lecture Room 5A"],
+            room=self.rooms["room-5a"],
             reporter_type=ReporterType.TEACHING,
             handled_by=self.people["intern1"],
         )

@@ -9,10 +9,13 @@ class AssetForm(forms.ModelForm):
 
     class Meta:
         model = Asset
-        fields = ["tag", "serial", "asset_type", "make", "model", "status"]
+        fields = ["tag", "serial", "asset_type", "make", "model", "part_of", "status"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        mains = Asset.objects.filter(part_of__isnull=True).exclude(status=AssetStatus.RETIRED)
+        self.fields["part_of"].queryset = mains.exclude(pk=self.instance.pk)
+        self.fields["part_of"].empty_label = "Not part of a set"
         self.fields["status"].choices = [
             choice for choice in AssetStatus.choices if choice[0] != AssetStatus.RETIRED
         ]
@@ -23,7 +26,7 @@ class AssetForm(forms.ModelForm):
 
 class NewAssetForm(AssetForm):
     class Meta(AssetForm.Meta):
-        fields = ["tag", "serial", "asset_type", "make", "model", "room", "status"]
+        fields = ["tag", "serial", "asset_type", "make", "model", "room", "part_of", "status"]
 
 
 class MoveForm(forms.ModelForm):

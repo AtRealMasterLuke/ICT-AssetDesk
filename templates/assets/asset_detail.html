@@ -14,15 +14,19 @@
 <div class="columns">
 <section class="stack"><h2>Fault and request history</h2>
 {% if tickets %}<ul class="plain card">{% for ticket in tickets %}<li>
-  <div class="actions"><span class="chip {{ ticket.status }}">{{ ticket.get_status_display }}</span><span class="muted number">{{ ticket.reported_at|date:"j M Y" }}</span></div>
+  <div class="actions"><span class="chip {{ ticket.status }}">{{ ticket.get_status_display }}</span><span class="muted number">{{ ticket.reported_at|date:"j M Y" }}</span>{% if ticket.asset_id != asset.pk %}<span class="muted">on {{ ticket.asset.tag }}</span>{% endif %}</div>
   <a href="{{ ticket.get_absolute_url }}">{{ ticket }}</a>
   {% if ticket.fix and ticket.is_resolved %}<p><span class="muted">Fix:</span> {{ ticket.fix }}</p>{% endif %}</li>{% endfor %}</ul>
 {% else %}<div class="empty"><p>No tickets for this asset.</p></div>{% endif %}</section>
 <aside class="stack">
 <section class="card stack"><h2>Record</h2><dl class="facts">
   <dt>Serial</dt><dd class="number">{{ asset.serial }}</dd><dt>Type</dt><dd>{{ asset.asset_type }}</dd>
-  <dt>Faculty</dt><dd>{{ asset.room.get_faculty_display }}</dd><dt>Floor</dt><dd>{{ asset.room.floor }}</dd><dt>Room</dt><dd>{{ asset.room.name }}</dd>
+  <dt>Faculty</dt><dd>{{ asset.room.get_faculty_display }}</dd><dt>Floor</dt><dd>{{ asset.room.get_floor_display }}</dd><dt>Room</dt><dd>{{ asset.room.name }}</dd>
   <dt>Entered by</dt><dd>{{ asset.entered_by }}</dd><dt>Entered</dt><dd class="number">{{ asset.entered_at|date:"j M Y, H:i" }}</dd></dl></section>
+{% if asset.part_of or parts %}<section class="card stack"><h2>Set</h2>
+{% if asset.part_of %}<p>Part of <a href="{{ asset.part_of.get_absolute_url }}">{{ asset.part_of }}</a></p>{% endif %}
+{% if parts %}<ul class="plain">{% for part in parts %}<li><a href="{{ part.get_absolute_url }}">{{ part.tag }}</a> {{ part.model }} <span class="chip {{ part.status }}">{{ part.get_status_display }}</span>{% if part.room_id != asset.room_id %}<br><span class="muted small">In {{ part.room }}</span>{% endif %}</li>{% endfor %}</ul>
+<p class="muted small">Moving {{ asset.tag }} also moves the parts in the same room.</p>{% endif %}</section>{% endif %}
 <section class="card stack"><h2>Moves</h2>{% if moves %}<ul class="plain">{% for move in moves %}<li>{{ move.from_room }} to {{ move.to_room }}<br><span class="muted small">{{ move.moved_at|date:"j M Y" }} by {{ move.moved_by }}{% if move.reason %}. {{ move.reason }}{% endif %}</span></li>{% endfor %}</ul>{% else %}<p class="muted">It has not moved since it was entered.</p>{% endif %}</section>
 {% if can.view_audit %}<a href="{% url 'audit_log' %}?record=Asset&amp;number={{ asset.pk }}">See every change</a>{% endif %}
 </aside></div>

@@ -17,12 +17,21 @@ class Faculty(models.TextChoices):
 
 
 class Floor(models.IntegerChoices):
-    ONE = 1, "Floor 1"
-    TWO = 2, "Floor 2"
-    THREE = 3, "Floor 3"
-    FOUR = 4, "Floor 4"
-    FIVE = 5, "Floor 5"
-    SIX = 6, "Floor 6"
+    """Stored in building order, because the mezzanine sits between the ground and 1st floors.
+
+    So the number saved is not the floor's name: Floor 1 is stored as 2.
+    """
+
+    GROUND = 0, "Ground floor"
+    MEZZANINE = 1, "Mezzanine"
+    FIRST = 2, "Floor 1"
+    SECOND = 3, "Floor 2"
+    THIRD = 4, "Floor 3"
+    FOURTH = 5, "Floor 4"
+    FIFTH = 6, "Floor 5"
+    SIXTH = 7, "Floor 6"
+    SEVENTH = 8, "Floor 7"
+    EIGHTH = 9, "Floor 8"
 
 
 class Room(KeptModel):
@@ -41,12 +50,13 @@ class Room(KeptModel):
         constraints = [
             models.UniqueConstraint(fields=["floor", "name"], name="room_unique_on_floor"),
             models.CheckConstraint(
-                condition=Q(floor__gte=1, floor__lte=6), name="room_floor_1_to_6"
+                condition=Q(floor__gte=Floor.GROUND, floor__lte=Floor.EIGHTH),
+                name="room_floor_in_building",
             ),
         ]
 
     def __str__(self):
-        return f"{self.name}, floor {self.floor}"
+        return f"{self.name}, {self.get_floor_display()}"
 
 
 class AssetType(KeptModel):
@@ -73,6 +83,15 @@ class Asset(KeptModel):
     make = models.CharField(max_length=60)
     model = models.CharField(max_length=80)
     room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="assets")
+    part_of = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        related_name="parts",
+        null=True,
+        blank=True,
+        verbose_name="Part of set",
+        help_text="The main item of its set, such as a microphone kit's receiver.",
+    )
     status = models.CharField(max_length=15, choices=AssetStatus, default=AssetStatus.IN_USE)
     retired_reason = models.CharField(
         "Reason for retiring", max_length=200, blank=True, validators=[refuse_sensitive_text]
@@ -106,6 +125,20 @@ class Asset(KeptModel):
         self.tag = (self.tag or "").strip().upper()
         if not self.serial:
             raise ValidationError({"serial": "Enter the serial number."})
+
+    def check_set(self) -> None:
+        """A set is one main item and its parts, never a set inside a set."""
+        main = self.part_of
+        if main is None:
+            return
+        if main.pk == self.pk:
+            raise ValidationError({"part_of": "An asset cannot be part of itself."})
+        if main.part_of_id:
+            raise ValidationError({"part_of": f"{main.tag} is itself part of a set."})
+        if main.is_retired:
+            raise ValidationError({"part_of": f"{main.tag} is retired."})
+        if self.pk and self.parts.exists():
+            raise ValidationError({"part_of": "This asset is the main item of its own set."})
 
     @property
     def is_retired(self) -> bool:

@@ -128,8 +128,8 @@ def _refused(sql, *params):
 
 
 def test_database_refuses_bad_assets(asset):
-    _refused("UPDATE assets_room SET floor = 7")
-    _refused("UPDATE assets_room SET floor = 0")
+    _refused("UPDATE assets_room SET floor = 10")
+    _refused("UPDATE assets_room SET floor = 200")
     _refused("UPDATE assets_asset SET status = 'retired'")
     _refused("UPDATE assets_asset SET room_id = 999999")
     _refused(

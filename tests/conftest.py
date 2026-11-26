@@ -5,7 +5,7 @@ from django.test import Client
 from django.utils import timezone
 
 from accounts.models import Role, User
-from assets.models import Asset, AssetType, Room
+from assets.models import Asset, AssetType, Floor, Room
 from tickets import services
 from tickets.models import Category, FixKind, ReporterType, Scope, Ticket
 
@@ -64,8 +64,8 @@ def sign_in():
 @pytest.fixture
 def rooms(db):
     return [
-        Room.objects.create(name="Lab", floor=3, faculty="arts"),
-        Room.objects.create(name="Library", floor=1, faculty="law"),
+        Room.objects.create(name="Lab", floor=Floor.MEZZANINE, faculty="shared"),
+        Room.objects.create(name="Library", floor=Floor.GROUND, faculty="shared"),
     ]
 
 

@@ -2,6 +2,7 @@ import segno
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET
 
@@ -10,13 +11,14 @@ from assets import services
 from assets.forms import AssetFilterForm, AssetForm, MoveForm, NewAssetForm, RetireForm
 from assets.models import Asset
 from core.forms import add_service_errors
+from tickets.models import Ticket
 
 
 @require_GET
 @requires(Action.VIEW_ASSETS)
 def asset_list(request):
     filters = AssetFilterForm(request.GET)
-    assets = filters.apply(Asset.objects.select_related("room", "asset_type"))
+    assets = filters.apply(Asset.objects.select_related("room", "asset_type", "part_of"))
     page = Paginator(assets, 25).get_page(request.GET.get("page"))
     return render(request, "assets/asset_list.html", {"filters": filters, "page": page})
 
@@ -24,12 +26,16 @@ def asset_list(request):
 @require_GET
 @requires(Action.VIEW_ASSETS)
 def asset_detail(request, pk):
-    assets = Asset.objects.select_related("room", "asset_type", "entered_by")
+    assets = Asset.objects.select_related("room", "asset_type", "entered_by", "part_of")
     asset = get_object_or_404(assets, pk=pk)
     context = {
         "asset": asset,
         "moves": asset.moves.select_related("from_room", "to_room", "moved_by"),
-        "tickets": asset.tickets.select_related("category", "main_incident")[:50],
+        "parts": asset.parts.select_related("room"),
+        # A set's page shows its parts' faults too: one microphone failing is the kit's history.
+        "tickets": Ticket.objects.filter(Q(asset=asset) | Q(asset__part_of=asset))
+        .select_related("asset", "category", "main_incident")
+        .order_by("-reported_at")[:50],
     }
     return render(request, "assets/asset_detail.html", context)
 

@@ -7,7 +7,7 @@
 <div class="table-wrap"><table class="cards">
   <thead><tr><th scope="col">Asset</th><th scope="col">Serial number</th><th scope="col">Faculty</th><th scope="col">Room</th><th scope="col">Status</th></tr></thead>
   <tbody>{% for asset in page %}<tr>
-    <td><a class="number" href="{{ asset.get_absolute_url }}">{{ asset.tag }}</a><span class="sub">{{ asset.asset_type }}, {{ asset.make }} {{ asset.model }}</span></td>
+    <td><a class="number" href="{{ asset.get_absolute_url }}">{{ asset.tag }}</a><span class="sub">{{ asset.asset_type }}, {{ asset.make }} {{ asset.model }}{% if asset.part_of %}, part of {{ asset.part_of.tag }}{% endif %}</span></td>
     <td class="number" data-label="Serial">{{ asset.serial }}</td><td data-label="Faculty">{{ asset.room.get_faculty_display }}</td><td data-label="Room">{{ asset.room }}</td>
     <td><span class="chip {{ asset.status }}">{{ asset.get_status_display }}</span></td></tr>{% endfor %}</tbody>
 </table></div>{% include "_pages.html" %}
