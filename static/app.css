@@ -1,15 +1,20 @@
 /* ICT Service Log. Colours are tokens, so light and dark share every rule below. */
 :root {
-  --ground: #f3f6f7;
+  --ground: #eef3f9;
   --surface: #ffffff;
-  --sunken: #e9eef0;
-  --line: #d3dcdf;
-  --line-strong: #8a999f;
-  --ink: #14252c;
-  --muted: #51636b;
-  --accent: #0b5563;
+  --sunken: #e6eef8;
+  --line: #d2deec;
+  --line-strong: #7f93ab;
+  --ink: #0f2742;
+  --muted: #4b6079;
+  --accent: #1f5fa8;
   --accent-ink: #ffffff;
-  --accent-soft: #dcecef;
+  --accent-soft: #e1ecf9;
+  --band: #1d4f8f;
+  --band-deep: #163e72;
+  --band-ink: #ffffff;
+  --band-muted: #d3e2f5;
+  --stripe: #8cc3ec;
   --open: #1c4f8c;
   --open-soft: #e0eaf7;
   --waiting: #7a4b00;
@@ -18,22 +23,28 @@
   --done-soft: #ddf0e3;
   --danger: #9b2222;
   --danger-soft: #fbe3e2;
+  --mark-opacity: 0.07;
   --radius: 10px;
-  --shadow: 0 1px 2px rgb(16 40 48 / 0.06);
+  --shadow: 0 1px 3px rgb(15 39 66 / 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0f1a1f;
-    --surface: #17252b;
-    --sunken: #1f3037;
-    --line: #2f434b;
-    --line-strong: #7c9099;
-    --ink: #e8f0f2;
-    --muted: #a6b8bf;
-    --accent: #7fcbd8;
-    --accent-ink: #08262d;
-    --accent-soft: #1d3b43;
+    --ground: #0b1626;
+    --surface: #12223a;
+    --sunken: #1a2d48;
+    --line: #2a3f5c;
+    --line-strong: #7d93b0;
+    --ink: #e9f0f8;
+    --muted: #a9bad0;
+    --accent: #8cb8ef;
+    --accent-ink: #0b1a2e;
+    --accent-soft: #1b3354;
+    --band: #12305a;
+    --band-deep: #0d2442;
+    --band-ink: #ffffff;
+    --band-muted: #c2d4ec;
+    --stripe: #3f78b8;
     --open: #a9cbf5;
     --open-soft: #1f3654;
     --waiting: #f6cf7c;
@@ -42,6 +53,7 @@
     --done-soft: #1b3d29;
     --danger: #f5aaa6;
     --danger-soft: #4a2020;
+    --mark-opacity: 0.08;
     --shadow: none;
   }
 }
@@ -50,9 +62,22 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  isolation: isolate;
   background: var(--ground);
   color: var(--ink);
   font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* The faded mark behind every page. It sits under the content and ignores the pointer. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("watermark.svg") no-repeat right -3rem bottom -3rem / min(70vw, 34rem);
+  opacity: var(--mark-opacity);
 }
 
 h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
@@ -72,24 +97,27 @@ main:focus { outline: none; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 0.5rem; z-index: 10; padding: 0.5rem 1rem; background: var(--surface); }
 
-/* Header */
+/* Header: a blue band with a light stripe under it */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 1.5rem;
   padding: 0.6rem 1.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--band-deep), var(--band));
+  border-bottom: 4px solid var(--stripe);
+  color: var(--band-ink);
 }
-.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; color: var(--ink); text-decoration: none; }
+.bar :focus-visible { outline-color: var(--band-ink); }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; color: var(--band-ink); text-decoration: none; }
+.brand img { border-radius: 8px; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35); }
 .bar nav { display: flex; gap: 0.25rem; flex: 1; overflow-x: auto; }
-.bar nav a { padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--muted); text-decoration: none; white-space: nowrap; }
-.bar nav a:hover { background: var(--sunken); color: var(--ink); }
-.bar nav a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.bar nav a { padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--band-muted); text-decoration: none; white-space: nowrap; }
+.bar nav a:hover { background: rgb(255 255 255 / 0.12); color: var(--band-ink); }
+.bar nav a[aria-current] { background: var(--band-ink); color: var(--band-deep); font-weight: 600; }
 .me { position: relative; }
 .me summary { cursor: pointer; padding: 0.5rem 0; list-style-position: outside; }
-.role { color: var(--muted); font-size: 0.875rem; }
+.role { color: var(--band-muted); font-size: 0.875rem; }
 .menu {
   position: absolute; right: 0; z-index: 5; min-width: 11rem; padding: 0.5rem;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -193,11 +221,11 @@ td .sub { display: block; color: var(--muted); font-size: 0.875rem; }
 .plain > li + li { border-top: 1px solid var(--line); padding-top: 0.75rem; }
 
 /* Past fixes: the reason this system exists */
-.ask { background: var(--accent); color: var(--accent-ink); border: 0; }
+.ask { background: linear-gradient(120deg, var(--band-deep), var(--accent)); color: #ffffff; border: 0; }
 .ask h1 { margin-bottom: 0.75rem; }
 .ask input { font-size: 1.15rem !important; min-height: 3.2rem !important; border: 0 !important; }
 .ask :focus-visible { outline-color: #f5b83d; }
-@media (prefers-color-scheme: dark) { .ask { background: var(--accent-soft); color: var(--ink); } }
+@media (prefers-color-scheme: dark) { .ask { background: linear-gradient(120deg, var(--band-deep), var(--band)); } }
 .fixes { display: grid; gap: 0.75rem; }
 .fix { border-left: 4px solid var(--done); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.9rem 1.1rem; box-shadow: 0 0 0 1px var(--line); display: grid; gap: 0.5rem; }
 .fix.workaround { border-left-color: var(--waiting); }
