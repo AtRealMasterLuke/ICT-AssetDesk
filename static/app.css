@@ -23,7 +23,7 @@
   --done-soft: #ddf0e3;
   --danger: #9b2222;
   --danger-soft: #fbe3e2;
-  --mark-opacity: 0.07;
+  --mark-opacity: 0.06;
   --radius: 10px;
   --shadow: 0 1px 3px rgb(15 39 66 / 0.08);
 }
@@ -53,7 +53,7 @@
     --done-soft: #1b3d29;
     --danger: #f5aaa6;
     --danger-soft: #4a2020;
-    --mark-opacity: 0.08;
+    --mark-opacity: 0.07;
     --shadow: none;
   }
 }
@@ -63,20 +63,20 @@
 body {
   margin: 0;
   min-height: 100vh;
-  isolation: isolate;
   background: var(--ground);
   color: var(--ink);
   font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
-/* The faded mark behind every page. It sits under the content and ignores the pointer. */
+/* The logo, faded and centred like a watermark on paper. It lies over the content so the
+   cards cannot hide it, stays put while the page scrolls, and lets every click through. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 20;
   pointer-events: none;
-  background: url("watermark.svg") no-repeat right -3rem bottom -3rem / min(70vw, 34rem);
+  background: url("logo-watermark.png") no-repeat center / min(70vw, 30rem);
   opacity: var(--mark-opacity);
 }
 
