@@ -6,7 +6,7 @@ Results are from 25 November 2026. "Not done" means exactly that.
 
 | Check | Result |
 | --- | --- |
-| Tests on MySQL 8.4 and on TiDB 8.5 | 247 of 247 on each locally |
+| Tests on MySQL 8.4 and on TiDB 8.5 | 249 of 249 on each locally |
 | Every role against every action in [permissions.csv](permissions.csv), 22 x 3 | Pass |
 | As the app's own database user: edit, delete, truncate, drop, alter or replace any of the 10 history tables | Refused, 60 of 60 |
 | Raw SQL that breaks a rule: a floor the building does not have, duplicate serial, retired with no reason, resolved with no cause, impossible times, reset with no identity check | Refused |

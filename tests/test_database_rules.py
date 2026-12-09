@@ -6,7 +6,12 @@ from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
 
 from audit.services import append_only_models
-from core.management.commands.secure_database import checks_are_enforced, missing_checks, secure
+from core.management.commands.secure_database import (
+    checks_are_enforced,
+    missing_checks,
+    revoke_statements,
+    secure,
+)
 from tickets.models import PasswordReset, Ticket
 
 APP_USER, APP_PASSWORD = "ict_test_app", "only-for-tests"
@@ -168,3 +173,34 @@ def test_database_refuses_a_reset_without_proof(incident):
 def test_text_is_compared_without_case(asset):
     assert type(asset).objects.filter(serial="sn1").exists()
     assert type(asset).objects.filter(make__icontains="LITW").exists()
+
+
+def test_revokes_name_only_what_the_user_holds():
+    grants = [
+        "GRANT USAGE ON *.* TO 'app'@'%'",
+        "GRANT SELECT,INSERT ON `ict`.`audit_auditevent` TO 'app'@'%'",
+        "GRANT DELETE ON `ict`.`tickets_ticket` TO 'app'@'%' WITH GRANT OPTION",
+    ]
+    assert revoke_statements(grants) == [
+        "REVOKE SELECT,INSERT ON `ict`.`audit_auditevent` FROM 'app'@'%'",
+        "REVOKE DELETE ON `ict`.`tickets_ticket` FROM 'app'@'%'",
+    ]
+
+
+def test_running_again_takes_away_extra_privileges():
+    database = connection.settings_dict["NAME"]
+    assert database.startswith("test_"), "Refusing to change a real database's users"
+    user = "ict_test_rerun"
+    try:
+        secure(user, APP_PASSWORD)
+        with connection.cursor() as cursor:
+            cursor.execute(f"GRANT DELETE ON `{database}`.`audit_auditevent` TO %s@'%%'", [user])
+        secure(user, APP_PASSWORD)
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW GRANTS FOR %s@'%%'", [user])
+            grants = [row[0] for row in cursor.fetchall()]
+        audit = [grant for grant in grants if "`audit_auditevent`" in grant]
+        assert len(audit) == 1 and "DELETE" not in audit[0], grants
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("DROP USER IF EXISTS %s@'%%'", [user])

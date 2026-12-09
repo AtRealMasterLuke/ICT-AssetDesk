@@ -27,6 +27,9 @@ Both are free for this use. Enter every password yourself; none belongs in the r
    docker compose run --rm --no-deps --env-from-file .env.tidb web python manage.py seed_demo
    ```
 
+   TiDB listens on port 4000. Some networks, such as campus ones, block it: if the commands time out,
+   run them over a phone hotspot. Vercel is not affected.
+
    If `migrate` cannot switch on `tidb_enable_check_constraint`, or `secure_database` says a rule is not
    enforced, stop: that means Starter does not allow it and the database choice needs another look.
 

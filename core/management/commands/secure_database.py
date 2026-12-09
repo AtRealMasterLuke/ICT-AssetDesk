@@ -36,13 +36,31 @@ def table_privileges() -> dict[str, str]:
     return privileges
 
 
+def revoke_statements(grants: list[str]) -> list[str]:
+    """Turn SHOW GRANTS lines into REVOKEs for exactly what the user holds.
+
+    REVOKE ALL is not used: it also names server-wide privileges such as SHUTDOWN, which hosted
+    databases like TiDB Cloud do not give their administrators, so it is refused there.
+    """
+    statements = []
+    for grant in grants:
+        if grant.startswith("GRANT USAGE ON"):
+            continue
+        grant = grant.removesuffix(" WITH GRANT OPTION")
+        privileges_and_target, user = grant.removeprefix("GRANT ").rsplit(" TO ", 1)
+        statements.append(f"REVOKE {privileges_and_target} FROM {user}")
+    return statements
+
+
 def secure(app_user: str, password: str) -> None:
     database = connection.settings_dict["NAME"]
     quote = connection.ops.quote_name
     with connection.cursor() as cursor:
         cursor.execute("CREATE USER IF NOT EXISTS %s@'%%' IDENTIFIED BY %s", [app_user, password])
         cursor.execute("ALTER USER %s@'%%' IDENTIFIED BY %s", [app_user, password])
-        cursor.execute("REVOKE ALL PRIVILEGES, GRANT OPTION FROM %s@'%%'", [app_user])
+        cursor.execute("SHOW GRANTS FOR %s@'%%'", [app_user])
+        for statement in revoke_statements([row[0] for row in cursor.fetchall()]):
+            cursor.execute(statement)
         for table, allowed in table_privileges().items():
             cursor.execute(
                 f"GRANT {allowed} ON {quote(database)}.{quote(table)} TO %s@'%%'", [app_user]
